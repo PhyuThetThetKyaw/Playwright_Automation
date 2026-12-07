@@ -4,7 +4,7 @@ A TypeScript end-to-end automation project for [Swag Labs / SauceDemo](https://w
 
 **20 scenarios · 4 browser profiles · Page Object Model · GitHub Actions · HTML & JUnit reports**
 
-Latest local verification: **80/80 executions passed** on 27 October 2026. See the [verification record](docs/verification.md) for environment details and limits.
+Latest local verification: **80/80 executions passed** on 27 October 2026.
 
 ## Start here
 
@@ -46,9 +46,6 @@ Pixel 7 is an emulated device profile, not a physical Android device. WebKit tes
 
 ```text
 ├── .github/workflows/playwright.yml   # CI checks and report artifacts
-├── docs/
-│   ├── test-strategy.md               # Risks, traceability, scope and triage
-│   └── portfolio-guide.md             # Interview walkthrough and CV wording
 ├── tests/
 │   ├── data.ts                       # Public demo data and currency formatting
 │   ├── fixtures.ts                   # Typed page objects and isolated login setup
@@ -100,8 +97,6 @@ Public test accounts (`standard_user`, `locked_out_user`, password `secret_sauce
 ## Scope and limitations
 
 This is a practice automation project against a third-party demo, not production work. Public-site availability and future UI/catalog changes can affect results. Product fixtures intentionally act as a contract for the current demo catalog. There is no backend API contract suite, payment integration, full accessibility audit, load test, or security assessment. The logout scenario checks visible client-side navigation behavior, not server-side authorization.
-
-See [test strategy](docs/test-strategy.md) for case traceability and [portfolio guide](docs/portfolio-guide.md) for an interview walkthrough and CV examples.
 
 ## References
 
