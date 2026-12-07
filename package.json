@@ -1,24 +1,26 @@
 {
-  "name": "playwright_automation",
+  "name": "saucedemo-playwright-portfolio",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "TypeScript Playwright portfolio: risk-based end-to-end tests against SauceDemo",
+  "private": true,
   "scripts": {
-    "test": "npx playwright test",
-    "test:headed": "npx playwright test --headed",
-    "test:debug": "npx playwright test --debug",
-    "test:ui": "npx playwright test --ui",
-    "test:report": "npx playwright show-report",
-    "test:codegen": "npx playwright codegen",
-    "install:browsers": "npx playwright install --with-deps",
-    "test:form": "npx playwright test tests/form.spec.js",
-    "test:sliders": "npx playwright test tests/sliders.spec.js"
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke --project=chromium",
+    "test:chromium": "playwright test --project=chromium",
+    "test:headed": "playwright test --project=chromium --headed",
+    "test:ui": "playwright test --ui",
+    "test:repeat": "playwright test --project=chromium --repeat-each=3",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
   },
-  "keywords": [],
+  "engines": { "node": ">=24" },
+  "keywords": ["playwright", "typescript", "test-automation", "saucedemo", "portfolio"],
   "author": "",
   "license": "ISC",
+  "type": "commonjs",
   "devDependencies": {
-    "@playwright/test": "^1.54.1",
-    "@types/node": "^24.1.0"
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2"
   }
 }

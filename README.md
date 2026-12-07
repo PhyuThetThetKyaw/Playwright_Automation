@@ -1,389 +1,106 @@
-# Playwright Automation Test Suite
+# SauceDemo · Playwright QA Portfolio
 
-A comprehensive end-to-end testing framework built with [Playwright](https://playwright.dev/) for automating web application testing across multiple browsers.
+A TypeScript end-to-end automation project for [Swag Labs / SauceDemo](https://www.saucedemo.com/), the [Sauce Labs sample web application](https://github.com/saucelabs/sample-app-web). It tests a shopper's journey from login to purchase, including validation, cart persistence, and independently calculated order totals.
 
-## 📋 Table of Contents
+**20 scenarios · 4 browser profiles · Page Object Model · GitHub Actions · HTML & JUnit reports**
 
-- [Overview](#overview)
-- [Features](#features)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Project Structure](#project-structure)
-- [Running Tests](#running-tests)
-- [Test Reports](#test-reports)
-- [Configuration](#configuration)
-- [Writing Tests](#writing-tests)
-- [Best Practices](#best-practices)
-- [Troubleshooting](#troubleshooting)
-- [Contributing](#contributing)
+Latest local verification: **80/80 executions passed** on 27 October 2026.
 
-## 🎯 Overview
+## Start here
 
-This project contains automated tests for web applications using Playwright, focusing on:
-- Form interactions and validations
-- UI component testing (sliders, inputs)
-- Cross-browser compatibility testing
-- Element location strategies and chain locators
+Requires Node.js 24 or later and internet access. No paid service, private credentials, or application server is required.
 
-## ✨ Features
-
-- **Cross-browser testing** - Chrome, Firefox, Safari
-- **Parallel test execution** for faster feedback
-- **HTML test reports** with screenshots and videos
-- **Trace viewer** for debugging failed tests
-- **Test retries** on CI environments
-- **Page Object Model** ready structure
-- **Modern JavaScript/ES6** syntax
-
-## 🔧 Prerequisites
-
-Before running the tests, ensure you have:
-
-- **Node.js** (version 16 or higher)
-- **npm** or **yarn** package manager
-- **VS Code** (recommended) with Playwright extension
-
-## 🚀 Installation
-
-### Local Development
-
-1. **Clone the repository:**
-   ```bash
-   git clone <repository-url>
-   cd Playwright_Automation
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Install Playwright browsers:**
-   ```bash
-   npx playwright install
-   ```
-
-### 🌐 Gitpod Setup (Cloud Development)
-
-**Option 1: One-Click Setup**
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/Thel101/Playwright_Automation)
-
-**Option 2: Manual Setup**
-1. **Prefix GitHub URL with `gitpod.io/#`:**
-   ```
-   https://gitpod.io/#https://github.com/Thel101/Playwright_Automation
-   ```
-
-2. **Wait for automatic setup** - Gitpod will:
-   - Install Node.js and dependencies
-   - Install Playwright browsers with system dependencies
-   - Configure the environment for headless testing
-   - Install VS Code extensions
-
-3. **Environment will be ready** with all dependencies installed!
-
-**Gitpod Features:**
-- ✅ **Pre-configured environment** - No manual setup needed
-- ✅ **Browser dependencies included** - Works out of the box
-- ✅ **VS Code extensions** - Playwright extension pre-installed
-- ✅ **Port forwarding** - Access reports and debugging tools
-- ✅ **Optimized for headless testing** - Perfect for CI/CD workflows
-
-## 📁 Project Structure
-
+```sh
+npm ci
+npx playwright install chromium firefox webkit
+npm run typecheck
+npm run test:smoke
 ```
-Playwright_Automation/
+
+On Linux, use `npx playwright install --with-deps chromium firefox webkit` to install browser system dependencies too.
+
+```sh
+npm test                 # All 20 scenarios × 4 profiles = 80 executions
+npm run test:chromium    # All scenarios in Chromium
+npm run test:headed      # Watch Chromium execute the scenarios
+npm run test:ui          # Explore and debug using Playwright UI
+npm run report          # Open the HTML report after a run
+```
+
+The first smoke run covers successful login, catalog display, adding products, and a complete purchase. It performs four tests in Chromium.
+
+## What this demonstrates
+
+| Area | Coverage |
+| --- | --- |
+| Authentication | Valid login, locked account, wrong password, missing fields, logout and client-side route guard |
+| Catalog | Product count and price, four sorting modes, product detail consistency |
+| Cart | Multiple products, item prices, removing the final item, persistence across reload/navigation |
+| Checkout | Required customer fields, cancellation, item identity and quantity, subtotal, 8% demo tax, total, completion and cart cleanup |
+| Browser coverage | Chromium, Firefox, WebKit, and Pixel 7 emulation in Chromium |
+| Diagnostics | HTML report, JUnit XML, failure screenshots, retained traces and videos |
+
+Pixel 7 is an emulated device profile, not a physical Android device. WebKit tests the engine used by Safari; it is not a run in the branded Safari application.
+
+## Project structure
+
+```text
+├── .github/workflows/playwright.yml   # CI checks and report artifacts
 ├── tests/
-│   ├── form.spec.js              # Form testing scenarios
-│   ├── sliders.spec.js           # Slider component tests
-│   └── form-submission.spec.js   # Form submission tests
-├── tests-examples/
-│   └── demo-todo-app.spec.js     # Example test file
-├── test-results/                 # Test execution results
-├── playwright-report/            # HTML test reports
-├── playwright.config.js          # Playwright configuration
-├── package.json                  # Project dependencies
-└── README.md                     # This file
+│   ├── data.ts                       # Public demo data and currency formatting
+│   ├── fixtures.ts                   # Typed page objects and isolated login setup
+│   ├── pages.ts                      # Login, shop and checkout interactions
+│   └── specs/
+│       ├── auth.spec.ts
+│       ├── catalog.spec.ts
+│       ├── cart.spec.ts
+│       └── checkout.spec.ts
+├── playwright.config.ts
+└── tsconfig.json
 ```
 
-## 🏃‍♂️ Running Tests
+## Design decisions
 
-### Run All Tests
-```bash
-# Run all tests
-npm run test
-# or
-npx playwright test
+- **Each test owns its browser context.** Cookies, storage, and cart state are isolated; tests can run independently and in parallel. Login setup uses the normal UI rather than shared authentication files.
+- **Page objects describe interactions; specs own assertions.** Failures remain readable in the test report. The login fixture checks its own prerequisite before a scenario runs.
+- **Use roles and test attributes.** Roles exercise accessible names; SauceDemo's `data-test` attributes identify repeated products, totals, and status messages without coupling tests to CSS layout.
+- **No fixed sleeps.** Playwright actionability checks and retrying locator assertions handle UI readiness. The sort tests read the catalog after the synchronous select action.
+- **Wait for the destination screen.** Catalog and details reuse product-name attributes. The detail test waits for its unique Back button before reading the name and price, preventing a transient multi-element match during navigation.
+- **Calculate money in integer cents.** The checkout test derives expected subtotal, rounded demo tax, and total from fixture prices rather than copying the displayed total.
+- **Keep concurrency low.** Two workers limit traffic to this shared public demonstration site. CI retries once and preserves evidence; a retry pass should still be investigated as flaky.
 
-# Run tests in headed mode (visible browser) - Local only
-npm run test:headed
+## Reports and debugging
 
-# Run tests in debug mode - Local only
-npm run test:debug
+After a run, use `npm run report`. In CI, download the `playwright-report` artifact from the Actions run and extract it; run `npx playwright show-report path/to/playwright-report`.
 
-# Run tests with UI mode - Local only
-npm run test:ui
+- `playwright-report/` contains the browsable HTML report.
+- `test-results/results.xml` provides machine-readable JUnit output.
+- Failed tests retain their screenshot, trace, and video in `test-results/`.
+- Open a failure trace with `npx playwright show-trace path/to/trace.zip`.
+- Run one scenario with `npx playwright test --project=chromium --grep CHECK-01`.
+
+## Continuous integration
+
+The workflow runs on pushes to `main`/`master`, pull requests, and manual dispatch. It installs dependencies with `npm ci`, checks TypeScript, installs browser engines, runs all profiles, and uploads reports for 14 days. A workflow file is provided; a successful GitHub-hosted run can only be confirmed after uploading this repository to GitHub.
+
+## Target configuration
+
+The default URL is `https://www.saucedemo.com`. To test a compatible deployment, set `BASE_URL` in your shell. The project reads environment variables directly; it does not automatically load `.env` files.
+
+```powershell
+$env:BASE_URL = 'https://www.saucedemo.com'
+npm run test:smoke
 ```
 
-### Run Specific Tests
-```bash
-# Run a single test file
-npm run test:form
-# or
-npx playwright test tests/form.spec.js
+Public test accounts (`standard_user`, `locked_out_user`, password `secret_sauce`) are published on the target's login screen. Checkout uses fictional customer details and the site's simulated order process.
 
-# Run tests matching a pattern
-npx playwright test --grep "Form Tests"
+## Scope and limitations
 
-# Run specific browser
-npx playwright test --project=chromium
-```
+This is a practice automation project against a third-party demo, not production work. Public-site availability and future UI/catalog changes can affect results. Product fixtures intentionally act as a contract for the current demo catalog. There is no backend API contract suite, payment integration, full accessibility audit, load test, or security assessment. The logout scenario checks visible client-side navigation behavior, not server-side authorization.
 
-### Gitpod-Specific Commands
-```bash
-# View test reports (automatically opens in Gitpod)
-npm run test:report
+## References
 
-# Generate test code interactively
-npm run test:codegen
-
-# Reinstall browsers if needed
-npm run install:browsers
-```
-
-### Run Tests in VS Code
-1. Install the **Playwright Test for VS Code** extension (auto-installed in Gitpod)
-2. Click the ▶️ play button next to test names
-3. Use the Test Explorer panel
-4. Right-click in test file → "Run Playwright Test"
-
-## 📊 Test Reports
-
-### HTML Report
-```bash
-# Generate and open HTML report
-npx playwright show-report
-```
-
-### View Test Results
-- **HTML Report**: `playwright-report/index.html`
-- **Test Results**: `test-results/` directory
-- **Screenshots**: Automatically captured on failures
-- **Videos**: Available for failed tests
-
-### Trace Viewer
-```bash
-# Open trace viewer for debugging
-npx playwright show-trace test-results/<test-name>/trace.zip
-```
-
-## ⚙️ Configuration
-
-The `playwright.config.js` file contains:
-
-- **Test Directory**: `./tests`
-- **Browsers**: Chrome, Firefox, Safari
-- **Parallel Execution**: Enabled
-- **Retries**: 2 on CI, 0 locally
-- **Reporter**: HTML
-- **Trace**: On first retry
-
-### Environment Variables
-```bash
-# CI environment detection
-CI=true npx playwright test
-
-# Custom base URL
-BASE_URL=https://staging.example.com npx playwright test
-```
-
-## ✍️ Writing Tests
-
-### Basic Test Structure
-```javascript
-import { test, expect } from '@playwright/test';
-
-test.describe('Feature Tests', () => {
-    test('should perform action', async ({ page }) => {
-        await page.goto('https://example.com');
-        
-        await test.step('step description', async () => {
-            // Test actions
-            await page.click('button');
-            await expect(page.locator('.result')).toBeVisible();
-        });
-    });
-});
-```
-
-### Element Location Strategies
-```javascript
-// CSS selectors
-const element = page.locator('input[type="text"]');
-
-// Chain locators
-const nestedElement = page.locator('.container').locator('input').first();
-
-// Semantic locators (recommended)
-const button = page.getByRole('button', { name: 'Submit' });
-const input = page.getByLabel('Username');
-```
-
-### Assertions
-```javascript
-// Text assertions
-await expect(page.locator('.message')).toHaveText('Success');
-
-// Visibility assertions
-await expect(page.locator('.modal')).toBeVisible();
-
-// Value assertions
-await expect(page.locator('input')).toHaveValue('expected value');
-```
-
-## 🎯 Best Practices
-
-### 1. **Use Semantic Locators**
-```javascript
-// Preferred
-page.getByRole('button', { name: 'Submit' })
-page.getByLabel('Email address')
-
-// Avoid
-page.locator('#btn-123')
-page.locator('.some-css-class')
-```
-
-### 2. **Implement Page Object Model**
-```javascript
-// pages/LoginPage.js
-export class LoginPage {
-    constructor(page) {
-        this.page = page;
-        this.usernameInput = page.getByLabel('Username');
-        this.passwordInput = page.getByLabel('Password');
-        this.loginButton = page.getByRole('button', { name: 'Login' });
-    }
-
-    async login(username, password) {
-        await this.usernameInput.fill(username);
-        await this.passwordInput.fill(password);
-        await this.loginButton.click();
-    }
-}
-```
-
-### 3. **Use Test Steps for Better Reporting**
-```javascript
-test('user flow', async ({ page }) => {
-    await test.step('Navigate to login page', async () => {
-        await page.goto('/login');
-    });
-    
-    await test.step('Enter credentials', async () => {
-        await page.fill('[name="username"]', 'user');
-        await page.fill('[name="password"]', 'pass');
-    });
-});
-```
-
-### 4. **Handle Async Operations**
-```javascript
-// Wait for elements
-await page.waitForSelector('.loading', { state: 'hidden' });
-
-// Wait for network
-await page.waitForResponse('**/api/data');
-
-// Wait for navigation
-await page.waitForURL('**/dashboard');
-```
-
-## 🔍 Troubleshooting
-
-### Common Issues
-
-**Tests are flaky:**
-- Add proper waits: `waitForSelector`, `waitForLoadState`
-- Use `toBeVisible()` instead of `toHaveCount()`
-- Increase timeout for slow operations
-
-**Element not found:**
-- Verify selectors in browser DevTools
-- Use `page.pause()` to debug interactively
-- Check if element is in iframe
-
-**Slow test execution:**
-- Enable parallel execution
-- Use `page.goto()` with `waitUntil: 'networkidle'`
-- Optimize test data and cleanup
-
-### Gitpod-Specific Issues
-
-**Browser installation fails:**
-```bash
-# Reinstall browsers with system dependencies
-npm run install:browsers
-```
-
-**Display issues in Gitpod:**
-```bash
-# Set display environment variable
-export DISPLAY=:99
-Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
-```
-
-**Cannot access test reports:**
-- Reports automatically open in Gitpod's Simple Browser
-- Use `npm run test:report` to view reports
-- Check port 9323 is forwarded in Gitpod
-
-**Performance issues:**
-- Gitpod free tier has resource limitations
-- Consider upgrading to Gitpod Pro for better performance
-- Use `--workers=1` for single-threaded execution
-
-### Debug Commands
-```bash
-# Run with debug (local only)
-npx playwright test --debug
-
-# Pause execution
-await page.pause();
-
-# Generate locators
-npm run test:codegen
-
-# Check Gitpod environment
-echo $GITPOD_WORKSPACE_URL
-```
-
-## 🤝 Contributing
-
-1. **Fork the repository**
-2. **Create a feature branch:** `git checkout -b feature/new-test`
-3. **Write tests** following the established patterns
-4. **Run tests locally:** `npx playwright test`
-5. **Commit changes:** `git commit -m "Add new test for feature X"`
-6. **Push and create PR**
-
-### Code Standards
-- Use descriptive test names
-- Follow Page Object Model pattern
-- Add appropriate waits and assertions
-- Include test documentation
-
-## 📚 Resources
-
-- [Playwright Documentation](https://playwright.dev/)
-- [Playwright Test API](https://playwright.dev/docs/api/class-test)
-- [Best Practices Guide](https://playwright.dev/docs/best-practices)
-- [VS Code Extension](https://marketplace.visualstudio.com/items?itemName=ms-playwright.playwright)
-
-## 📝 License
-
-This project is licensed under the ISC License - see the [LICENSE](LICENSE) file for details.
-
----
-
-**Happy Testing! 🎭**
+- [Sauce Labs sample application and source](https://github.com/saucelabs/sample-app-web)
+- [Playwright best practices](https://playwright.dev/docs/best-practices)
+- [Playwright browser projects](https://playwright.dev/docs/test-projects)
+- [Playwright CI documentation](https://playwright.dev/docs/ci)
